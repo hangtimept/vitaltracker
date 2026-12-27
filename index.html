@@ -2,9 +2,12 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Aether • Athlete Performance Dashboard</title>
-  <meta name="description" content="High-end real-time heart rate monitoring for COOSPO H808S and compatible BLE sensors" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1" />
+  <title>Aether • Multi-Athlete Performance Dashboard</title>
+  <meta name="description" content="High-end multi-athlete real-time heart rate monitoring for COOSPO H808S and compatible BLE sensors" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#05070b" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -12,10 +15,11 @@
   <style>
     :root {
       --bg-deep: #05070b;
-      --bg-card: rgba(14, 18, 28, 0.72);
+      --bg-card: rgba(14, 18, 28, 0.78);
       --bg-card-solid: #0e121c;
-      --border: rgba(255, 255, 255, 0.06);
-      --border-hover: rgba(255, 255, 255, 0.12);
+      --bg-elevated: #121722;
+      --border: rgba(255, 255, 255, 0.07);
+      --border-hover: rgba(255, 255, 255, 0.14);
       --text-primary: #f4f6fb;
       --text-secondary: #8b95a8;
       --text-muted: #5a6478;
@@ -32,34 +36,38 @@
       --radius: 16px;
       --radius-sm: 10px;
       --shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
-      --font: 'Inter', system-ui, sans-serif;
-      --mono: 'JetBrains Mono', monospace;
+      --font: 'Inter', system-ui, -apple-system, sans-serif;
+      --mono: 'JetBrains Mono', ui-monospace, monospace;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --header-h: 64px;
     }
 
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html { -webkit-text-size-adjust: 100%; }
 
     body {
       font-family: var(--font);
       background: var(--bg-deep);
       color: var(--text-primary);
       min-height: 100vh;
+      min-height: 100dvh;
       overflow-x: hidden;
       line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      padding-top: var(--safe-top);
+      padding-bottom: var(--safe-bottom);
     }
 
-    /* Ambient background */
     body::before {
       content: '';
       position: fixed;
       inset: 0;
       background:
-        radial-gradient(ellipse 80% 50% at 20% -10%, rgba(0, 229, 160, 0.08), transparent 50%),
-        radial-gradient(ellipse 60% 40% at 90% 10%, rgba(59, 130, 246, 0.06), transparent 50%),
-        radial-gradient(ellipse 50% 30% at 50% 100%, rgba(239, 68, 68, 0.04), transparent 50%);
+        radial-gradient(ellipse 80% 50% at 15% -10%, rgba(0, 229, 160, 0.07), transparent 50%),
+        radial-gradient(ellipse 60% 40% at 90% 5%, rgba(59, 130, 246, 0.05), transparent 50%),
+        radial-gradient(ellipse 50% 30% at 50% 100%, rgba(239, 68, 68, 0.03), transparent 50%);
       pointer-events: none;
       z-index: 0;
     }
@@ -67,51 +75,59 @@
     .app {
       position: relative;
       z-index: 1;
-      max-width: 1440px;
+      max-width: 1600px;
       margin: 0 auto;
-      padding: 24px 28px 48px;
+      padding: 16px 20px 40px;
     }
 
-    /* Header */
+    /* ── Header ── */
     header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 32px;
-      gap: 20px;
+      gap: 12px;
+      margin-bottom: 20px;
       flex-wrap: wrap;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(5, 7, 11, 0.85);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      padding: 12px 0;
+      margin-left: -4px;
+      margin-right: -4px;
+      padding-left: 4px;
+      padding-right: 4px;
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 14px;
+      gap: 12px;
     }
 
     .logo {
-      width: 42px;
-      height: 42px;
-      border-radius: 12px;
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
       background: linear-gradient(135deg, var(--accent), #00b87a);
       display: grid;
       place-items: center;
-      box-shadow: 0 0 24px var(--accent-glow);
+      box-shadow: 0 0 20px var(--accent-glow);
+      flex-shrink: 0;
     }
 
-    .logo svg {
-      width: 24px;
-      height: 24px;
-      color: #04120c;
-    }
+    .logo svg { width: 22px; height: 22px; color: #04120c; }
 
     .brand-text h1 {
-      font-size: 1.35rem;
+      font-size: 1.25rem;
       font-weight: 700;
       letter-spacing: -0.03em;
     }
 
     .brand-text p {
-      font-size: 0.75rem;
+      font-size: 0.7rem;
       color: var(--text-muted);
       font-weight: 500;
       letter-spacing: 0.04em;
@@ -121,77 +137,37 @@
     .header-actions {
       display: flex;
       align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    .status-pill {
-      display: flex;
-      align-items: center;
       gap: 8px;
-      padding: 8px 14px;
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      font-size: 0.8rem;
-      font-weight: 500;
-      color: var(--text-secondary);
-      backdrop-filter: blur(12px);
-    }
-
-    .status-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--text-muted);
-      transition: all 0.3s;
-    }
-
-    .status-pill.connected .status-dot {
-      background: var(--accent);
-      box-shadow: 0 0 10px var(--accent);
-      animation: pulse 2s infinite;
-    }
-
-    .status-pill.connected {
-      color: var(--accent);
-      border-color: rgba(0, 229, 160, 0.25);
-    }
-
-    @keyframes pulse {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.5; }
+      flex-wrap: wrap;
     }
 
     .btn {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      padding: 10px 18px;
-      border-radius: 12px;
+      justify-content: center;
+      gap: 7px;
+      padding: 10px 16px;
+      border-radius: 11px;
       font-family: var(--font);
-      font-size: 0.875rem;
+      font-size: 0.85rem;
       font-weight: 600;
       border: none;
       cursor: pointer;
       transition: all 0.2s ease;
+      white-space: nowrap;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
     }
 
     .btn-primary {
       background: linear-gradient(135deg, var(--accent), #00c98a);
       color: #04120c;
-      box-shadow: 0 4px 20px var(--accent-glow);
+      box-shadow: 0 4px 18px var(--accent-glow);
     }
 
-    .btn-primary:hover {
+    .btn-primary:hover, .btn-primary:active {
       transform: translateY(-1px);
-      box-shadow: 0 6px 28px var(--accent-glow);
-    }
-
-    .btn-primary:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-      transform: none;
+      box-shadow: 0 6px 24px var(--accent-glow);
     }
 
     .btn-ghost {
@@ -201,47 +177,314 @@
       backdrop-filter: blur(12px);
     }
 
-    .btn-ghost:hover {
+    .btn-ghost:hover, .btn-ghost:active {
       border-color: var(--border-hover);
       color: var(--text-primary);
     }
 
-    .btn svg {
-      width: 16px;
-      height: 16px;
+    .btn-danger {
+      background: rgba(255, 77, 106, 0.12);
+      color: var(--danger);
+      border: 1px solid rgba(255, 77, 106, 0.25);
     }
 
-    /* Grid layout */
+    .btn svg { width: 16px; height: 16px; flex-shrink: 0; }
+
+    .btn-icon {
+      width: 40px;
+      height: 40px;
+      padding: 0;
+      border-radius: 11px;
+    }
+
+    /* ── View toggle ── */
+    .view-toggle {
+      display: flex;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .view-toggle button {
+      padding: 7px 14px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: var(--font);
+      transition: all 0.2s;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .view-toggle button.active {
+      background: rgba(0, 229, 160, 0.15);
+      color: var(--accent);
+    }
+
+    /* ── Athlete tabs (mobile + desktop) ── */
+    .athlete-tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 20px;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+
+    .athlete-tabs::-webkit-scrollbar { display: none; }
+
+    .athlete-tab {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 16px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 0.2s;
+      -webkit-tap-highlight-color: transparent;
+      min-width: 140px;
+    }
+
+    .athlete-tab:hover { border-color: var(--border-hover); }
+
+    .athlete-tab.active {
+      border-color: rgba(0, 229, 160, 0.4);
+      background: rgba(0, 229, 160, 0.08);
+      box-shadow: 0 0 0 1px rgba(0, 229, 160, 0.15);
+    }
+
+    .athlete-tab .tab-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 0.8rem;
+      color: #04120c;
+      flex-shrink: 0;
+    }
+
+    .athlete-tab .tab-info {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      min-width: 0;
+    }
+
+    .athlete-tab .tab-name {
+      font-size: 0.85rem;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .athlete-tab .tab-hr {
+      font-size: 0.75rem;
+      font-family: var(--mono);
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .athlete-tab .tab-status {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--text-muted);
+      flex-shrink: 0;
+      margin-left: auto;
+    }
+
+    .athlete-tab.live .tab-status {
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.45; }
+    }
+
+    .add-tab {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 16px;
+      background: transparent;
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 0.2s;
+      font-family: var(--font);
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .add-tab:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* ── Overview grid (all athletes) ── */
+    .overview-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 16px;
+    }
+
+    .overview-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      backdrop-filter: blur(16px);
+      cursor: pointer;
+      transition: all 0.2s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .overview-card:hover {
+      border-color: var(--border-hover);
+      transform: translateY(-2px);
+    }
+
+    .overview-card.live {
+      border-color: rgba(0, 229, 160, 0.25);
+    }
+
+    .ov-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .ov-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 1rem;
+      color: #04120c;
+    }
+
+    .ov-name {
+      font-weight: 600;
+      font-size: 1rem;
+      flex: 1;
+    }
+
+    .ov-status {
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(90, 100, 120, 0.2);
+      color: var(--text-muted);
+    }
+
+    .ov-status.connected {
+      background: rgba(0, 229, 160, 0.15);
+      color: var(--accent);
+    }
+
+    .ov-hr {
+      font-size: 3.2rem;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ov-hr-unit {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      font-weight: 600;
+      margin-left: 4px;
+    }
+
+    .ov-zone {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .ov-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .ov-stat label {
+      display: block;
+      font-size: 0.65rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 2px;
+    }
+
+    .ov-stat span {
+      font-size: 1rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ── Detail view ── */
+    .detail-view { display: none; }
+    .detail-view.active { display: block; }
+    .overview-view { display: none; }
+    .overview-view.active { display: block; }
+
     .dashboard {
       display: grid;
-      grid-template-columns: 1fr 340px;
-      gap: 24px;
+      grid-template-columns: 1fr 320px;
+      gap: 20px;
     }
 
-    @media (max-width: 1100px) {
-      .dashboard {
-        grid-template-columns: 1fr;
-      }
+    @media (max-width: 1024px) {
+      .dashboard { grid-template-columns: 1fr; }
     }
 
-    .main-col {
+    .main-col, .side-col {
       display: flex;
       flex-direction: column;
-      gap: 24px;
+      gap: 16px;
     }
 
-    .side-col {
-      display: flex;
-      flex-direction: column;
-      gap: 24px;
-    }
-
-    /* Cards */
     .card {
       background: var(--bg-card);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      backdrop-filter: blur(20px);
+      backdrop-filter: blur(16px);
       box-shadow: var(--shadow);
       overflow: hidden;
     }
@@ -250,45 +493,38 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 18px 22px 0;
+      padding: 16px 20px 0;
     }
 
     .card-title {
-      font-size: 0.8rem;
+      font-size: 0.75rem;
       font-weight: 600;
       color: var(--text-muted);
       text-transform: uppercase;
       letter-spacing: 0.06em;
     }
 
-    /* Hero HR display */
-    .hero {
-      padding: 28px 32px 36px;
-      position: relative;
-    }
+    /* Hero */
+    .hero { padding: 24px 24px 28px; }
 
     .hero-grid {
       display: grid;
       grid-template-columns: 1fr auto;
-      gap: 32px;
+      gap: 24px;
       align-items: center;
     }
 
-    @media (max-width: 700px) {
+    @media (max-width: 640px) {
       .hero-grid {
         grid-template-columns: 1fr;
         text-align: center;
       }
-    }
-
-    .hr-display {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
+      .hero .zone-badge { margin-left: auto; margin-right: auto; }
+      .hr-value-row { justify-content: center; }
     }
 
     .hr-label {
-      font-size: 0.8rem;
+      font-size: 0.75rem;
       font-weight: 600;
       color: var(--text-muted);
       text-transform: uppercase;
@@ -298,59 +534,55 @@
     .hr-value-row {
       display: flex;
       align-items: baseline;
-      gap: 10px;
+      gap: 8px;
+      margin-top: 4px;
     }
 
     .hr-value {
-      font-size: 5.5rem;
+      font-size: 5rem;
       font-weight: 800;
       letter-spacing: -0.04em;
       line-height: 1;
       font-variant-numeric: tabular-nums;
-      background: linear-gradient(180deg, #fff 30%, rgba(255,255,255,0.7));
+      background: linear-gradient(180deg, #fff 30%, rgba(255,255,255,0.65));
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       background-clip: text;
-      transition: all 0.15s;
     }
 
     .hr-unit {
-      font-size: 1.25rem;
+      font-size: 1.15rem;
       font-weight: 600;
       color: var(--text-secondary);
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
 
     .zone-badge {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      padding: 6px 14px;
+      gap: 7px;
+      padding: 5px 12px;
       border-radius: 999px;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 600;
-      margin-top: 12px;
+      margin-top: 10px;
       width: fit-content;
     }
 
     .zone-badge .zone-dot {
-      width: 8px;
-      height: 8px;
+      width: 7px;
+      height: 7px;
       border-radius: 50%;
     }
 
-    /* Gauge */
     .gauge-wrap {
       position: relative;
-      width: 200px;
-      height: 200px;
+      width: 180px;
+      height: 180px;
       margin: 0 auto;
     }
 
-    .gauge-wrap canvas {
-      width: 100% !important;
-      height: 100% !important;
-    }
+    .gauge-wrap canvas { width: 100% !important; height: 100% !important; }
 
     .gauge-center {
       position: absolute;
@@ -363,207 +595,300 @@
     }
 
     .gauge-center .mini-label {
-      font-size: 0.7rem;
+      font-size: 0.65rem;
       color: var(--text-muted);
       text-transform: uppercase;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.05em;
     }
 
     .gauge-center .mini-value {
-      font-size: 1.5rem;
+      font-size: 1.35rem;
       font-weight: 700;
       font-variant-numeric: tabular-nums;
     }
 
-    /* Stats row */
+    /* Stats */
     .stats-row {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 16px;
+      gap: 12px;
     }
 
-    @media (max-width: 700px) {
-      .stats-row {
-        grid-template-columns: repeat(2, 1fr);
-      }
+    @media (max-width: 640px) {
+      .stats-row { grid-template-columns: repeat(2, 1fr); }
     }
 
-    .stat-card {
-      padding: 20px 22px;
-    }
+    .stat-card { padding: 16px 18px; }
 
     .stat-label {
-      font-size: 0.75rem;
+      font-size: 0.7rem;
       font-weight: 600;
       color: var(--text-muted);
       text-transform: uppercase;
       letter-spacing: 0.05em;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
     }
 
     .stat-value {
-      font-size: 1.75rem;
+      font-size: 1.6rem;
       font-weight: 700;
       font-variant-numeric: tabular-nums;
       letter-spacing: -0.02em;
     }
 
     .stat-sub {
-      font-size: 0.75rem;
+      font-size: 0.7rem;
       color: var(--text-muted);
-      margin-top: 4px;
+      margin-top: 2px;
     }
 
     /* Chart */
-    .chart-card {
-      padding-bottom: 12px;
-    }
-
     .chart-container {
-      padding: 12px 18px 18px;
-      height: 280px;
+      padding: 8px 14px 16px;
+      height: 240px;
       position: relative;
     }
 
-    /* Zones breakdown */
-    .zones-card {
-      padding: 18px 22px 22px;
-    }
+    /* Zones */
+    .zones-card { padding: 16px 18px 18px; }
 
     .zone-bar {
       display: flex;
-      height: 12px;
-      border-radius: 6px;
+      height: 10px;
+      border-radius: 5px;
       overflow: hidden;
-      margin: 16px 0 20px;
+      margin: 14px 0 16px;
       background: rgba(255,255,255,0.04);
     }
 
-    .zone-seg {
-      transition: width 0.4s ease;
-      min-width: 0;
-    }
+    .zone-seg { transition: width 0.4s ease; min-width: 0; }
 
-    .zone-list {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
+    .zone-list { display: flex; flex-direction: column; gap: 10px; }
 
     .zone-item {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
     }
 
     .zone-color {
-      width: 10px;
-      height: 10px;
+      width: 9px;
+      height: 9px;
       border-radius: 3px;
       flex-shrink: 0;
     }
 
     .zone-name {
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       font-weight: 500;
       flex: 1;
     }
 
     .zone-time {
       font-family: var(--mono);
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       color: var(--text-secondary);
       font-variant-numeric: tabular-nums;
     }
 
     .zone-pct {
       font-family: var(--mono);
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       color: var(--text-muted);
-      width: 42px;
+      width: 38px;
       text-align: right;
     }
 
-    /* Session panel */
-    .session-card {
-      padding: 18px 22px 22px;
-    }
+    /* Session / Device */
+    .session-card, .device-card, .profile-card { padding: 16px 18px 18px; }
 
     .session-timer {
-      font-size: 2.5rem;
+      font-size: 2.2rem;
       font-weight: 700;
       font-family: var(--mono);
       font-variant-numeric: tabular-nums;
       letter-spacing: -0.02em;
-      margin: 8px 0 20px;
+      margin: 6px 0 16px;
     }
 
-    .session-meta {
+    .session-meta, .device-info, .profile-fields {
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 10px;
     }
 
-    .meta-row {
+    .meta-row, .device-row, .profile-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 0.875rem;
+      font-size: 0.85rem;
     }
 
-    .meta-row span:first-child {
+    .meta-row span:first-child,
+    .device-row span:first-child,
+    .profile-row label {
       color: var(--text-secondary);
     }
 
-    .meta-row span:last-child {
+    .meta-row span:last-child,
+    .device-row span:last-child {
       font-weight: 600;
       font-variant-numeric: tabular-nums;
     }
 
-    /* Device card */
-    .device-card {
-      padding: 18px 22px 22px;
-    }
-
-    .device-info {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      margin-top: 12px;
-    }
-
-    .device-row {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.85rem;
-    }
-
-    .device-row span:first-child {
-      color: var(--text-secondary);
-    }
-
-    .device-row span:last-child {
-      font-weight: 500;
+    .profile-row input {
+      width: 80px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      color: var(--text-primary);
       font-family: var(--mono);
-      font-size: 0.8rem;
+      font-size: 0.85rem;
+      text-align: right;
+      outline: none;
     }
+
+    .profile-row input:focus {
+      border-color: rgba(0, 229, 160, 0.4);
+    }
+
+    .connect-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+
+    .connect-actions .btn { flex: 1; min-width: 0; }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(6px);
+      z-index: 100;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s;
+    }
+
+    .modal-overlay.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal {
+      background: var(--bg-card-solid);
+      border: 1px solid var(--border);
+      border-radius: 20px 20px 0 0;
+      width: 100%;
+      max-width: 440px;
+      padding: 24px 22px calc(24px + var(--safe-bottom));
+      transform: translateY(100%);
+      transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .modal-overlay.open .modal {
+      transform: translateY(0);
+    }
+
+    @media (min-width: 500px) {
+      .modal-overlay { align-items: center; }
+      .modal {
+        border-radius: 20px;
+        transform: translateY(20px) scale(0.96);
+        opacity: 0;
+      }
+      .modal-overlay.open .modal {
+        transform: translateY(0) scale(1);
+        opacity: 1;
+      }
+    }
+
+    .modal h2 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-bottom: 18px;
+    }
+
+    .modal label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 6px;
+    }
+
+    .modal input[type="text"],
+    .modal input[type="number"] {
+      width: 100%;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      color: var(--text-primary);
+      font-family: var(--font);
+      font-size: 1rem;
+      margin-bottom: 14px;
+      outline: none;
+    }
+
+    .modal input:focus {
+      border-color: rgba(0, 229, 160, 0.4);
+    }
+
+    .color-pills {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .color-pill {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .color-pill.selected {
+      border-color: #fff;
+      box-shadow: 0 0 0 2px rgba(255,255,255,0.3);
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .modal-actions .btn { flex: 1; }
 
     /* Toast */
     .toast {
       position: fixed;
-      bottom: 28px;
+      bottom: calc(20px + var(--safe-bottom));
       left: 50%;
-      transform: translateX(-50%) translateY(100px);
+      transform: translateX(-50%) translateY(120px);
       background: var(--bg-card-solid);
       border: 1px solid var(--border);
-      padding: 14px 22px;
+      padding: 12px 20px;
       border-radius: 12px;
-      font-size: 0.875rem;
+      font-size: 0.85rem;
       font-weight: 500;
       box-shadow: 0 12px 40px rgba(0,0,0,0.5);
       opacity: 0;
       transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-      z-index: 100;
+      z-index: 200;
       max-width: 90vw;
       text-align: center;
     }
@@ -573,57 +898,77 @@
       opacity: 1;
     }
 
-    .toast.error {
-      border-color: rgba(255, 77, 106, 0.3);
-      color: var(--danger);
-    }
+    .toast.error { border-color: rgba(255, 77, 106, 0.3); color: var(--danger); }
+    .toast.success { border-color: rgba(0, 229, 160, 0.3); color: var(--accent); }
 
-    .toast.success {
-      border-color: rgba(0, 229, 160, 0.3);
-      color: var(--accent);
-    }
-
-    /* Footer */
-    footer {
-      margin-top: 40px;
+    /* Empty state */
+    .empty-state {
       text-align: center;
-      font-size: 0.75rem;
+      padding: 60px 24px;
       color: var(--text-muted);
     }
 
-    footer a {
+    .empty-state svg {
+      width: 48px;
+      height: 48px;
+      margin-bottom: 16px;
+      opacity: 0.4;
+    }
+
+    .empty-state h3 {
+      font-size: 1.1rem;
       color: var(--text-secondary);
-      text-decoration: none;
+      margin-bottom: 8px;
     }
 
-    footer a:hover {
-      color: var(--accent);
+    .empty-state p {
+      font-size: 0.9rem;
+      margin-bottom: 20px;
     }
 
-    /* Demo banner */
-    .demo-banner {
-      display: none;
-      background: linear-gradient(90deg, rgba(255,176,32,0.12), rgba(255,176,32,0.05));
-      border: 1px solid rgba(255,176,32,0.25);
-      border-radius: 12px;
-      padding: 12px 18px;
-      margin-bottom: 24px;
-      font-size: 0.85rem;
-      color: var(--warning);
-      align-items: center;
-      gap: 10px;
-    }
-
-    .demo-banner.visible {
-      display: flex;
-    }
-
-    /* Responsive tweaks */
-    @media (max-width: 600px) {
-      .app { padding: 16px; }
+    /* iOS / Mobile refinements */
+    @media (max-width: 640px) {
+      .app { padding: 12px 14px 32px; }
       .hr-value { font-size: 4rem; }
-      .gauge-wrap { width: 160px; height: 160px; }
+      .gauge-wrap { width: 150px; height: 150px; }
+      .brand-text p { display: none; }
+      .btn { padding: 10px 14px; font-size: 0.82rem; }
+      header { margin-bottom: 12px; }
+      .overview-grid { grid-template-columns: 1fr; }
+      .chart-container { height: 200px; }
     }
+
+    /* Landscape phone */
+    @media (max-height: 500px) and (orientation: landscape) {
+      .hero { padding: 16px; }
+      .hr-value { font-size: 3.2rem; }
+      .gauge-wrap { width: 120px; height: 120px; }
+    }
+
+    footer {
+      margin-top: 32px;
+      text-align: center;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      padding-bottom: 8px;
+    }
+
+    footer a { color: var(--text-secondary); text-decoration: none; }
+    footer a:hover { color: var(--accent); }
+
+    .ios-note {
+      display: none;
+      background: rgba(255, 176, 32, 0.1);
+      border: 1px solid rgba(255, 176, 32, 0.25);
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      font-size: 0.82rem;
+      color: var(--warning);
+      line-height: 1.45;
+    }
+
+    .ios-note.visible { display: block; }
   </style>
 </head>
 <body>
@@ -637,143 +982,156 @@
         </div>
         <div class="brand-text">
           <h1>Aether</h1>
-          <p>Athlete Performance</p>
+          <p>Multi-Athlete</p>
         </div>
       </div>
 
       <div class="header-actions">
-        <div class="status-pill" id="statusPill">
-          <div class="status-dot"></div>
-          <span id="statusText">Disconnected</span>
+        <div class="view-toggle" id="viewToggle">
+          <button class="active" data-view="overview">All</button>
+          <button data-view="detail">Focus</button>
         </div>
-        <button class="btn btn-ghost" id="btnSimulate" title="Run demo data">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-          Demo
-        </button>
-        <button class="btn btn-primary" id="btnConnect">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
-          Connect H808S
+        <button class="btn btn-primary" id="btnAddAthlete">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          <span class="btn-label">Add Athlete</span>
         </button>
       </div>
     </header>
 
-    <div class="demo-banner" id="demoBanner">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-      Demo mode active — simulated heart rate data. Connect your H808S for live readings.
+    <div class="ios-note" id="iosNote">
+      <strong>iPhone detected.</strong> Safari does not support Web Bluetooth. Use <em>Demo</em> mode on each athlete, or open this page in Chrome/Edge on a computer or Android device to connect real H808S sensors.
     </div>
 
-    <div class="dashboard">
-      <div class="main-col">
-        <!-- Hero -->
-        <div class="card hero">
-          <div class="hero-grid">
-            <div class="hr-display">
-              <div class="hr-label">Current Heart Rate</div>
-              <div class="hr-value-row">
-                <span class="hr-value" id="hrValue">—</span>
-                <span class="hr-unit">BPM</span>
-              </div>
-              <div class="zone-badge" id="zoneBadge" style="background: rgba(90,100,120,0.2); color: var(--text-muted);">
-                <span class="zone-dot" style="background: var(--text-muted);"></span>
-                <span id="zoneName">Waiting for data</span>
-              </div>
-            </div>
-            <div class="gauge-wrap">
-              <canvas id="gaugeCanvas" width="200" height="200"></canvas>
-              <div class="gauge-center">
-                <span class="mini-label">% Max</span>
-                <span class="mini-value" id="pctMax">—</span>
-              </div>
-            </div>
-          </div>
-        </div>
+    <!-- Athlete tabs -->
+    <div class="athlete-tabs" id="athleteTabs"></div>
 
-        <!-- Quick stats -->
-        <div class="stats-row">
-          <div class="card stat-card">
-            <div class="stat-label">Average</div>
-            <div class="stat-value" id="avgHr">—</div>
-            <div class="stat-sub">BPM</div>
-          </div>
-          <div class="card stat-card">
-            <div class="stat-label">Maximum</div>
-            <div class="stat-value" id="maxHr">—</div>
-            <div class="stat-sub">BPM</div>
-          </div>
-          <div class="card stat-card">
-            <div class="stat-label">Minimum</div>
-            <div class="stat-value" id="minHr">—</div>
-            <div class="stat-sub">BPM</div>
-          </div>
-          <div class="card stat-card">
-            <div class="stat-label">Calories</div>
-            <div class="stat-value" id="calories">—</div>
-            <div class="stat-sub">kcal (est.)</div>
-          </div>
-        </div>
-
-        <!-- Chart -->
-        <div class="card chart-card">
-          <div class="card-header">
-            <span class="card-title">Heart Rate Timeline</span>
-            <span style="font-size:0.75rem;color:var(--text-muted);" id="chartHint">Last 5 minutes</span>
-          </div>
-          <div class="chart-container">
-            <canvas id="hrChart"></canvas>
-          </div>
-        </div>
+    <!-- Overview (all athletes) -->
+    <div class="overview-view active" id="overviewView">
+      <div class="overview-grid" id="overviewGrid"></div>
+      <div class="empty-state" id="emptyState" style="display:none;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+          <circle cx="9" cy="7" r="4"/>
+          <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+          <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+        </svg>
+        <h3>No athletes yet</h3>
+        <p>Add your first athlete to start tracking heart rate.</p>
+        <button class="btn btn-primary" id="btnEmptyAdd">Add Athlete</button>
       </div>
+    </div>
 
-      <div class="side-col">
-        <!-- Session -->
-        <div class="card session-card">
-          <div class="card-title">Session</div>
-          <div class="session-timer" id="sessionTimer">00:00:00</div>
-          <div class="session-meta">
-            <div class="meta-row">
-              <span>Samples</span>
-              <span id="sampleCount">0</span>
-            </div>
-            <div class="meta-row">
-              <span>HRV (est.)</span>
-              <span id="hrvValue">— ms</span>
-            </div>
-            <div class="meta-row">
-              <span>Max HR (profile)</span>
-              <span id="profileMax">190</span>
+    <!-- Detail (single athlete focus) -->
+    <div class="detail-view" id="detailView">
+      <div class="dashboard">
+        <div class="main-col">
+          <div class="card hero">
+            <div class="hero-grid">
+              <div>
+                <div class="hr-label" id="detailAthleteName">Current Heart Rate</div>
+                <div class="hr-value-row">
+                  <span class="hr-value" id="hrValue">—</span>
+                  <span class="hr-unit">BPM</span>
+                </div>
+                <div class="zone-badge" id="zoneBadge" style="background: rgba(90,100,120,0.2); color: var(--text-muted);">
+                  <span class="zone-dot" style="background: var(--text-muted);"></span>
+                  <span id="zoneName">Waiting for data</span>
+                </div>
+              </div>
+              <div class="gauge-wrap">
+                <canvas id="gaugeCanvas" width="180" height="180"></canvas>
+                <div class="gauge-center">
+                  <span class="mini-label">% Max</span>
+                  <span class="mini-value" id="pctMax">—</span>
+                </div>
+              </div>
             </div>
           </div>
-          <div style="margin-top:18px;display:flex;gap:8px;">
-            <button class="btn btn-ghost" id="btnReset" style="flex:1;justify-content:center;">Reset</button>
+
+          <div class="stats-row">
+            <div class="card stat-card">
+              <div class="stat-label">Average</div>
+              <div class="stat-value" id="avgHr">—</div>
+              <div class="stat-sub">BPM</div>
+            </div>
+            <div class="card stat-card">
+              <div class="stat-label">Maximum</div>
+              <div class="stat-value" id="maxHr">—</div>
+              <div class="stat-sub">BPM</div>
+            </div>
+            <div class="card stat-card">
+              <div class="stat-label">Minimum</div>
+              <div class="stat-value" id="minHr">—</div>
+              <div class="stat-sub">BPM</div>
+            </div>
+            <div class="card stat-card">
+              <div class="stat-label">Calories</div>
+              <div class="stat-value" id="calories">—</div>
+              <div class="stat-sub">kcal</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Heart Rate Timeline</span>
+              <span style="font-size:0.72rem;color:var(--text-muted);">Last 5 min</span>
+            </div>
+            <div class="chart-container">
+              <canvas id="hrChart"></canvas>
+            </div>
           </div>
         </div>
 
-        <!-- Zones -->
-        <div class="card zones-card">
-          <div class="card-title">Time in Zones</div>
-          <div class="zone-bar" id="zoneBar"></div>
-          <div class="zone-list" id="zoneList"></div>
-        </div>
+        <div class="side-col">
+          <div class="card session-card">
+            <div class="card-title">Session</div>
+            <div class="session-timer" id="sessionTimer">00:00:00</div>
+            <div class="session-meta">
+              <div class="meta-row"><span>Samples</span><span id="sampleCount">0</span></div>
+              <div class="meta-row"><span>HRV (est.)</span><span id="hrvValue">— ms</span></div>
+            </div>
+            <div class="connect-actions">
+              <button class="btn btn-ghost" id="btnReset" style="flex:1;">Reset</button>
+            </div>
+          </div>
 
-        <!-- Device -->
-        <div class="card device-card">
-          <div class="card-title">Device</div>
-          <div class="device-info">
-            <div class="device-row">
-              <span>Model</span>
-              <span id="deviceModel">COOSPO H808S</span>
+          <div class="card zones-card">
+            <div class="card-title">Time in Zones</div>
+            <div class="zone-bar" id="zoneBar"></div>
+            <div class="zone-list" id="zoneList"></div>
+          </div>
+
+          <div class="card device-card">
+            <div class="card-title">Connection</div>
+            <div class="device-info">
+              <div class="device-row"><span>Status</span><span id="deviceConn">—</span></div>
+              <div class="device-row"><span>Device</span><span id="deviceName">—</span></div>
+              <div class="device-row"><span>Battery</span><span id="deviceBattery">—</span></div>
             </div>
-            <div class="device-row">
-              <span>Connection</span>
-              <span id="deviceConn">—</span>
+            <div class="connect-actions">
+              <button class="btn btn-primary" id="btnConnect" style="flex:1.2;">Connect H808S</button>
+              <button class="btn btn-ghost" id="btnDemo" style="flex:0.8;">Demo</button>
             </div>
-            <div class="device-row">
-              <span>Battery</span>
-              <span id="deviceBattery">—</span>
+          </div>
+
+          <div class="card profile-card">
+            <div class="card-title">Athlete Profile</div>
+            <div class="profile-fields" style="margin-top:12px;">
+              <div class="profile-row">
+                <label>Max HR</label>
+                <input type="number" id="inputMaxHr" min="120" max="220" value="190" />
+              </div>
+              <div class="profile-row">
+                <label>Weight (kg)</label>
+                <input type="number" id="inputWeight" min="30" max="200" value="75" />
+              </div>
+              <div class="profile-row">
+                <label>Age</label>
+                <input type="number" id="inputAge" min="10" max="100" value="30" />
+              </div>
             </div>
-            <div class="device-row">
-              <span>Signal</span>
-              <span id="deviceSignal">—</span>
+            <div class="connect-actions">
+              <button class="btn btn-danger" id="btnRemove" style="flex:1;">Remove Athlete</button>
             </div>
           </div>
         </div>
@@ -781,89 +1139,121 @@
     </div>
 
     <footer>
-      Aether Dashboard · Optimized for COOSPO H808S (Bluetooth LE Heart Rate Service) ·
+      Aether Multi-Athlete · COOSPO H808S (BLE Heart Rate) ·
       <a href="https://developer.mozilla.org/en-US/docs/Web/API/Web_Bluetooth_API" target="_blank" rel="noopener">Web Bluetooth</a>
-      required (Chrome / Edge / Opera)
     </footer>
+  </div>
+
+  <!-- Add Athlete Modal -->
+  <div class="modal-overlay" id="addModal">
+    <div class="modal">
+      <h2>Add Athlete</h2>
+      <label>Name</label>
+      <input type="text" id="newAthleteName" placeholder="e.g. Alex Rivera" maxlength="24" />
+      <label>Accent Color</label>
+      <div class="color-pills" id="colorPills"></div>
+      <label>Max Heart Rate</label>
+      <input type="number" id="newMaxHr" value="190" min="120" max="220" />
+      <div class="modal-actions">
+        <button class="btn btn-ghost" id="btnCancelAdd">Cancel</button>
+        <button class="btn btn-primary" id="btnConfirmAdd">Add</button>
+      </div>
+    </div>
   </div>
 
   <div class="toast" id="toast"></div>
 
   <script>
-    // ─────────────────────────────────────────────
-    // Configuration
-    // ─────────────────────────────────────────────
-    const MAX_HR = 190;           // Athlete max HR (edit for your profile)
-    const RESTING_HR = 55;
-    const WEIGHT_KG = 75;         // For calorie estimate
-    const AGE = 30;
-
+    // ═══════════════════════════════════════════
+    // Constants & helpers
+    // ═══════════════════════════════════════════
+    const COLORS = ['#00e5a0', '#3b82f6', '#f97316', '#a78bfa', '#ef4444', '#eab308', '#ec4899', '#14b8a6'];
     const ZONES = [
-      { name: 'Zone 1 · Recovery',   min: 0.50, max: 0.60, color: 'var(--zone1)', key: 'z1' },
-      { name: 'Zone 2 · Endurance',  min: 0.60, max: 0.70, color: 'var(--zone2)', key: 'z2' },
-      { name: 'Zone 3 · Tempo',      min: 0.70, max: 0.80, color: 'var(--zone3)', key: 'z3' },
-      { name: 'Zone 4 · Threshold',  min: 0.80, max: 0.90, color: 'var(--zone4)', key: 'z4' },
-      { name: 'Zone 5 · VO₂ Max',    min: 0.90, max: 1.05, color: 'var(--zone5)', key: 'z5' },
+      { name: 'Zone 1 · Recovery',  min: 0.50, max: 0.60, color: '#3b82f6', key: 'z1' },
+      { name: 'Zone 2 · Endurance', min: 0.60, max: 0.70, color: '#22c55e', key: 'z2' },
+      { name: 'Zone 3 · Tempo',     min: 0.70, max: 0.80, color: '#eab308', key: 'z3' },
+      { name: 'Zone 4 · Threshold', min: 0.80, max: 0.90, color: '#f97316', key: 'z4' },
+      { name: 'Zone 5 · VO₂ Max',   min: 0.90, max: 1.05, color: '#ef4444', key: 'z5' },
     ];
 
-    // ─────────────────────────────────────────────
-    // State
-    // ─────────────────────────────────────────────
-    let device = null;
-    let server = null;
-    let hrCharacteristic = null;
-    let isConnected = false;
-    let isDemo = false;
-    let demoInterval = null;
-
-    let hrHistory = [];          // { t: timestamp, hr: number }
-    let sessionStart = null;
-    let zoneSeconds = { z1: 0, z2: 0, z3: 0, z4: 0, z5: 0 };
-    let lastZoneTick = null;
-    let hrSamples = [];
-    let rrIntervals = [];        // for rough HRV
-
-    // ─────────────────────────────────────────────
-    // DOM refs
-    // ─────────────────────────────────────────────
     const $ = id => document.getElementById(id);
-    const hrValueEl = $('hrValue');
-    const zoneBadge = $('zoneBadge');
-    const zoneNameEl = $('zoneName');
-    const pctMaxEl = $('pctMax');
-    const avgHrEl = $('avgHr');
-    const maxHrEl = $('maxHr');
-    const minHrEl = $('minHr');
-    const caloriesEl = $('calories');
-    const sessionTimerEl = $('sessionTimer');
-    const sampleCountEl = $('sampleCount');
-    const hrvValueEl = $('hrvValue');
-    const statusPill = $('statusPill');
-    const statusText = $('statusText');
-    const deviceConn = $('deviceConn');
-    const deviceBattery = $('deviceBattery');
-    const deviceSignal = $('deviceSignal');
-    const demoBanner = $('demoBanner');
-    const toastEl = $('toast');
-    const zoneBar = $('zoneBar');
-    const zoneList = $('zoneList');
-    const btnConnect = $('btnConnect');
-    const btnSimulate = $('btnSimulate');
-    const btnReset = $('btnReset');
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const hasWebBluetooth = !!navigator.bluetooth;
 
-    // ─────────────────────────────────────────────
-    // Chart
-    // ─────────────────────────────────────────────
-    const ctx = $('hrChart').getContext('2d');
-    const gradient = ctx.createLinearGradient(0, 0, 0, 260);
-    gradient.addColorStop(0, 'rgba(0, 229, 160, 0.35)');
-    gradient.addColorStop(1, 'rgba(0, 229, 160, 0.0)');
+    if (isIOS || !hasWebBluetooth) {
+      $('iosNote').classList.add('visible');
+    }
 
-    const hrChart = new Chart(ctx, {
+    // ═══════════════════════════════════════════
+    // Athlete model
+    // ═══════════════════════════════════════════
+    let athletes = [];
+    let activeId = null;
+    let viewMode = 'overview'; // 'overview' | 'detail'
+    let selectedColor = COLORS[0];
+    let colorIdx = 0;
+
+    function createAthlete(name, color, maxHr = 190) {
+      return {
+        id: 'a_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        name: name || 'Athlete',
+        color,
+        maxHr,
+        weight: 75,
+        age: 30,
+        // connection
+        device: null,
+        server: null,
+        characteristic: null,
+        connected: false,
+        isDemo: false,
+        demoInterval: null,
+        deviceName: '—',
+        battery: '—',
+        // data
+        hr: null,
+        hrHistory: [],
+        samples: [],
+        rrIntervals: [],
+        zoneSeconds: { z1: 0, z2: 0, z3: 0, z4: 0, z5: 0 },
+        sessionStart: null,
+        lastZoneTick: null,
+      };
+    }
+
+    function getActive() {
+      return athletes.find(a => a.id === activeId) || null;
+    }
+
+    function getZone(hr, maxHr) {
+      const pct = hr / maxHr;
+      for (let i = ZONES.length - 1; i >= 0; i--) {
+        if (pct >= ZONES[i].min) return ZONES[i];
+      }
+      return ZONES[0];
+    }
+
+    function formatDuration(secs, full = false) {
+      secs = Math.floor(secs);
+      const h = Math.floor(secs / 3600);
+      const m = Math.floor((secs % 3600) / 60);
+      const s = secs % 60;
+      if (full || h > 0) return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+      return `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+    }
+
+    // ═══════════════════════════════════════════
+    // Chart & Gauge (shared, re-bound to active)
+    // ═══════════════════════════════════════════
+    const chartCtx = $('hrChart').getContext('2d');
+    const gradient = chartCtx.createLinearGradient(0, 0, 0, 220);
+    gradient.addColorStop(0, 'rgba(0, 229, 160, 0.3)');
+    gradient.addColorStop(1, 'rgba(0, 229, 160, 0)');
+
+    const hrChart = new Chart(chartCtx, {
       type: 'line',
       data: {
         datasets: [{
-          label: 'Heart Rate',
           data: [],
           borderColor: '#00e5a0',
           backgroundColor: gradient,
@@ -882,23 +1272,16 @@
         scales: {
           x: {
             type: 'linear',
-            display: true,
             grid: { color: 'rgba(255,255,255,0.04)' },
             ticks: {
-              color: '#5a6478',
-              font: { size: 11 },
-              maxTicksLimit: 6,
-              callback: v => {
-                const d = new Date(v);
-                return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-              }
+              color: '#5a6478', font: { size: 10 }, maxTicksLimit: 5,
+              callback: v => new Date(v).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })
             }
           },
           y: {
-            min: 40,
-            max: 210,
+            min: 40, max: 210,
             grid: { color: 'rgba(255,255,255,0.04)' },
-            ticks: { color: '#5a6478', font: { size: 11 }, stepSize: 30 }
+            ticks: { color: '#5a6478', font: { size: 10 }, stepSize: 40 }
           }
         },
         plugins: {
@@ -913,115 +1296,273 @@
             displayColors: false,
             callbacks: {
               title: items => new Date(items[0].parsed.x).toLocaleTimeString(),
-              label: item => `${item.parsed.y} BPM`
+              label: item => item.parsed.y + ' BPM'
             }
           }
         }
       }
     });
 
-    // ─────────────────────────────────────────────
-    // Gauge
-    // ─────────────────────────────────────────────
     const gaugeCanvas = $('gaugeCanvas');
     const gctx = gaugeCanvas.getContext('2d');
 
-    function drawGauge(hr) {
-      const w = gaugeCanvas.width;
-      const h = gaugeCanvas.height;
-      const cx = w / 2;
-      const cy = h / 2;
-      const r = 78;
-      const start = Math.PI * 0.75;
-      const end = Math.PI * 2.25;
-      const range = end - start;
-
+    function drawGauge(hr, maxHr, color) {
+      const w = gaugeCanvas.width, h = gaugeCanvas.height;
+      const cx = w / 2, cy = h / 2, r = 70;
+      const start = Math.PI * 0.75, end = Math.PI * 2.25, range = end - start;
       gctx.clearRect(0, 0, w, h);
 
-      // Background arc
       gctx.beginPath();
       gctx.arc(cx, cy, r, start, end);
       gctx.strokeStyle = 'rgba(255,255,255,0.06)';
-      gctx.lineWidth = 12;
+      gctx.lineWidth = 11;
       gctx.lineCap = 'round';
       gctx.stroke();
 
-      // Zone colored arcs (subtle)
-      const zoneColors = ['#3b82f6', '#22c55e', '#eab308', '#f97316', '#ef4444'];
       ZONES.forEach((z, i) => {
         const a1 = start + range * Math.min(z.min, 1);
         const a2 = start + range * Math.min(z.max, 1);
         gctx.beginPath();
         gctx.arc(cx, cy, r, a1, a2);
-        gctx.strokeStyle = zoneColors[i] + '33';
-        gctx.lineWidth = 12;
-        gctx.lineCap = 'butt';
+        gctx.strokeStyle = z.color + '30';
+        gctx.lineWidth = 11;
         gctx.stroke();
       });
 
       if (hr && hr > 0) {
-        const pct = Math.min(hr / MAX_HR, 1.05);
+        const pct = Math.min(hr / maxHr, 1.05);
         const angle = start + range * Math.min(pct, 1);
-
-        // Active arc
         gctx.beginPath();
         gctx.arc(cx, cy, r, start, angle);
-        const grad = gctx.createLinearGradient(0, 0, w, h);
-        grad.addColorStop(0, '#00e5a0');
-        grad.addColorStop(1, pct > 0.85 ? '#ef4444' : '#00c98a');
-        gctx.strokeStyle = grad;
-        gctx.lineWidth = 12;
+        gctx.strokeStyle = color || '#00e5a0';
+        gctx.lineWidth = 11;
         gctx.lineCap = 'round';
         gctx.stroke();
-
-        // Needle tip
         gctx.beginPath();
-        gctx.arc(cx + Math.cos(angle) * r, cy + Math.sin(angle) * r, 5, 0, Math.PI * 2);
+        gctx.arc(cx + Math.cos(angle) * r, cy + Math.sin(angle) * r, 4.5, 0, Math.PI * 2);
         gctx.fillStyle = '#fff';
         gctx.fill();
       }
     }
 
-    drawGauge(0);
+    // ═══════════════════════════════════════════
+    // Process HR for a specific athlete
+    // ═══════════════════════════════════════════
+    function processHR(athlete, hr, rr = null) {
+      if (!hr || hr < 30 || hr > 250) return;
+      const now = Date.now();
+      if (!athlete.sessionStart) athlete.sessionStart = now;
+      if (!athlete.lastZoneTick) athlete.lastZoneTick = now;
 
-    // ─────────────────────────────────────────────
-    // Zone helpers
-    // ─────────────────────────────────────────────
-    function getZone(hr) {
-      const pct = hr / MAX_HR;
-      for (let i = ZONES.length - 1; i >= 0; i--) {
-        if (pct >= ZONES[i].min) return ZONES[i];
+      const zone = getZone(hr, athlete.maxHr);
+      const dt = (now - athlete.lastZoneTick) / 1000;
+      if (dt > 0 && dt < 5) athlete.zoneSeconds[zone.key] += dt;
+      athlete.lastZoneTick = now;
+
+      athlete.hr = hr;
+      athlete.hrHistory.push({ t: now, hr });
+      athlete.samples.push(hr);
+      if (rr && rr.length) athlete.rrIntervals.push(...rr);
+
+      const cutoff = now - 5 * 60 * 1000;
+      athlete.hrHistory = athlete.hrHistory.filter(p => p.t >= cutoff);
+      if (athlete.samples.length > 3600) athlete.samples = athlete.samples.slice(-3600);
+
+      // Refresh UI if this is the focused athlete or we're on overview
+      renderTabs();
+      if (viewMode === 'overview') renderOverview();
+      if (viewMode === 'detail' && athlete.id === activeId) renderDetail(athlete);
+    }
+
+    // ═══════════════════════════════════════════
+    // Render functions
+    // ═══════════════════════════════════════════
+    function renderTabs() {
+      const container = $('athleteTabs');
+      container.innerHTML = '';
+
+      athletes.forEach(a => {
+        const tab = document.createElement('div');
+        tab.className = 'athlete-tab' + (a.id === activeId ? ' active' : '') + (a.connected || a.isDemo ? ' live' : '');
+        tab.innerHTML = `
+          <div class="tab-avatar" style="background:${a.color}">${a.name.charAt(0).toUpperCase()}</div>
+          <div class="tab-info">
+            <div class="tab-name">${a.name}</div>
+            <div class="tab-hr">${a.hr ? a.hr + ' BPM' : '—'}</div>
+          </div>
+          <div class="tab-status"></div>
+        `;
+        tab.addEventListener('click', () => {
+          activeId = a.id;
+          viewMode = 'detail';
+          updateViewToggle();
+          renderAll();
+        });
+        container.appendChild(tab);
+      });
+
+      const addBtn = document.createElement('button');
+      addBtn.className = 'add-tab';
+      addBtn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> Add`;
+      addBtn.addEventListener('click', openAddModal);
+      container.appendChild(addBtn);
+    }
+
+    function renderOverview() {
+      const grid = $('overviewGrid');
+      const empty = $('emptyState');
+
+      if (athletes.length === 0) {
+        grid.innerHTML = '';
+        empty.style.display = 'block';
+        return;
       }
-      return ZONES[0];
+      empty.style.display = 'none';
+      grid.innerHTML = '';
+
+      athletes.forEach(a => {
+        const zone = a.hr ? getZone(a.hr, a.maxHr) : null;
+        const avg = a.samples.length ? Math.round(a.samples.reduce((s, v) => s + v, 0) / a.samples.length) : '—';
+        const max = a.samples.length ? Math.max(...a.samples) : '—';
+        const elapsed = a.sessionStart ? formatDuration((Date.now() - a.sessionStart) / 1000) : '00:00';
+
+        const card = document.createElement('div');
+        card.className = 'overview-card' + (a.connected || a.isDemo ? ' live' : '');
+        card.innerHTML = `
+          <div class="ov-header">
+            <div class="ov-avatar" style="background:${a.color}">${a.name.charAt(0).toUpperCase()}</div>
+            <div class="ov-name">${a.name}</div>
+            <div class="ov-status ${a.connected || a.isDemo ? 'connected' : ''}">${a.connected ? 'Live' : a.isDemo ? 'Demo' : 'Offline'}</div>
+          </div>
+          <div>
+            <span class="ov-hr">${a.hr || '—'}</span>
+            <span class="ov-hr-unit">BPM</span>
+          </div>
+          ${zone ? `<div class="ov-zone" style="background:${zone.color}22;color:${zone.color}"><span style="width:7px;height:7px;border-radius:50%;background:${zone.color};display:inline-block;"></span>${zone.name}</div>` : ''}
+          <div class="ov-stats">
+            <div class="ov-stat"><label>Avg</label><span>${avg}</span></div>
+            <div class="ov-stat"><label>Max</label><span>${max}</span></div>
+            <div class="ov-stat"><label>Time</label><span>${elapsed}</span></div>
+          </div>
+        `;
+        card.addEventListener('click', () => {
+          activeId = a.id;
+          viewMode = 'detail';
+          updateViewToggle();
+          renderAll();
+        });
+        grid.appendChild(card);
+      });
     }
 
-    function updateZoneUI(hr) {
-      const zone = getZone(hr);
-      zoneBadge.style.background = zone.color.replace('var(', 'rgba(').includes('rgba') 
-        ? 'rgba(0,0,0,0.2)' 
-        : `color-mix(in srgb, ${zone.color} 20%, transparent)`;
-      // Fallback solid colors
-      const solid = { z1: '#3b82f6', z2: '#22c55e', z3: '#eab308', z4: '#f97316', z5: '#ef4444' };
-      zoneBadge.style.background = solid[zone.key] + '22';
-      zoneBadge.style.color = solid[zone.key];
-      zoneBadge.querySelector('.zone-dot').style.background = solid[zone.key];
-      zoneNameEl.textContent = zone.name;
+    function renderDetail(a) {
+      if (!a) return;
+
+      $('detailAthleteName').textContent = a.name + ' · Heart Rate';
+      $('hrValue').textContent = a.hr || '—';
+      $('pctMax').textContent = a.hr ? Math.round((a.hr / a.maxHr) * 100) + '%' : '—';
+
+      if (a.hr) {
+        const zone = getZone(a.hr, a.maxHr);
+        $('zoneBadge').style.background = zone.color + '22';
+        $('zoneBadge').style.color = zone.color;
+        $('zoneBadge').querySelector('.zone-dot').style.background = zone.color;
+        $('zoneName').textContent = zone.name;
+      } else {
+        $('zoneBadge').style.background = 'rgba(90,100,120,0.2)';
+        $('zoneBadge').style.color = 'var(--text-muted)';
+        $('zoneBadge').querySelector('.zone-dot').style.background = 'var(--text-muted)';
+        $('zoneName').textContent = 'Waiting for data';
+      }
+
+      drawGauge(a.hr, a.maxHr, a.color);
+
+      const samples = a.samples;
+      if (samples.length) {
+        const avg = Math.round(samples.reduce((s, v) => s + v, 0) / samples.length);
+        $('avgHr').textContent = avg;
+        $('maxHr').textContent = Math.max(...samples);
+        $('minHr').textContent = Math.min(...samples);
+
+        const durationMin = a.sessionStart ? (Date.now() - a.sessionStart) / 60000 : 0;
+        const cal = Math.round(((avg * 0.6309) + (a.weight * 0.1988) + (a.age * 0.2017) - 55.0969) * durationMin / 4.184);
+        $('calories').textContent = Math.max(0, cal);
+      } else {
+        $('avgHr').textContent = '—';
+        $('maxHr').textContent = '—';
+        $('minHr').textContent = '—';
+        $('calories').textContent = '—';
+      }
+
+      $('sampleCount').textContent = samples.length;
+      $('sessionTimer').textContent = a.sessionStart
+        ? formatDuration((Date.now() - a.sessionStart) / 1000, true)
+        : '00:00:00';
+
+      // HRV
+      if (a.rrIntervals.length > 10) {
+        const recent = a.rrIntervals.slice(-30);
+        let sumSq = 0;
+        for (let i = 1; i < recent.length; i++) {
+          const d = recent[i] - recent[i - 1];
+          sumSq += d * d;
+        }
+        $('hrvValue').textContent = Math.round(Math.sqrt(sumSq / (recent.length - 1))) + ' ms';
+      } else {
+        $('hrvValue').textContent = '— ms';
+      }
+
+      // Chart
+      hrChart.data.datasets[0].borderColor = a.color;
+      const g = chartCtx.createLinearGradient(0, 0, 0, 220);
+      g.addColorStop(0, a.color + '55');
+      g.addColorStop(1, a.color + '00');
+      hrChart.data.datasets[0].backgroundColor = g;
+      hrChart.data.datasets[0].data = a.hrHistory.map(p => ({ x: p.t, y: p.hr }));
+      hrChart.update('none');
+
+      // Zones
+      renderZones(a);
+
+      // Connection UI
+      $('deviceConn').textContent = a.connected ? 'Bluetooth LE' : a.isDemo ? 'Demo' : '—';
+      $('deviceName').textContent = a.deviceName;
+      $('deviceBattery').textContent = a.battery;
+
+      const btnConn = $('btnConnect');
+      if (a.connected) {
+        btnConn.textContent = 'Disconnect';
+        btnConn.classList.add('btn-danger');
+        btnConn.classList.remove('btn-primary');
+      } else {
+        btnConn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg> Connect`;
+        btnConn.classList.add('btn-primary');
+        btnConn.classList.remove('btn-danger');
+      }
+
+      $('btnDemo').textContent = a.isDemo ? 'Stop Demo' : 'Demo';
+
+      // Profile inputs
+      $('inputMaxHr').value = a.maxHr;
+      $('inputWeight').value = a.weight;
+      $('inputAge').value = a.age;
     }
 
-    function renderZones() {
-      const total = Object.values(zoneSeconds).reduce((a, b) => a + b, 0) || 1;
-      zoneBar.innerHTML = '';
-      zoneList.innerHTML = '';
+    function renderZones(a) {
+      const total = Object.values(a.zoneSeconds).reduce((s, v) => s + v, 0) || 1;
+      const bar = $('zoneBar');
+      const list = $('zoneList');
+      bar.innerHTML = '';
+      list.innerHTML = '';
 
       ZONES.forEach(z => {
-        const secs = zoneSeconds[z.key];
+        const secs = a.zoneSeconds[z.key];
         const pct = (secs / total) * 100;
-
         const seg = document.createElement('div');
         seg.className = 'zone-seg';
         seg.style.width = pct + '%';
         seg.style.background = z.color;
-        zoneBar.appendChild(seg);
+        bar.appendChild(seg);
 
         const item = document.createElement('div');
         item.className = 'zone-item';
@@ -1031,324 +1572,368 @@
           <div class="zone-time">${formatDuration(secs)}</div>
           <div class="zone-pct">${pct.toFixed(0)}%</div>
         `;
-        zoneList.appendChild(item);
+        list.appendChild(item);
       });
     }
 
-    // ─────────────────────────────────────────────
-    // Core update
-    // ─────────────────────────────────────────────
-    function processHR(hr, rr = null) {
-      if (!hr || hr < 30 || hr > 250) return;
-
-      const now = Date.now();
-      if (!sessionStart) sessionStart = now;
-      if (!lastZoneTick) lastZoneTick = now;
-
-      // Zone time accumulation
-      const zone = getZone(hr);
-      const dt = (now - lastZoneTick) / 1000;
-      if (dt > 0 && dt < 5) {
-        zoneSeconds[zone.key] += dt;
-      }
-      lastZoneTick = now;
-
-      hrHistory.push({ t: now, hr });
-      hrSamples.push(hr);
-      if (rr && rr.length) rrIntervals.push(...rr);
-
-      // Keep last 5 minutes of chart data
-      const cutoff = now - 5 * 60 * 1000;
-      hrHistory = hrHistory.filter(p => p.t >= cutoff);
-      if (hrSamples.length > 3600) hrSamples = hrSamples.slice(-3600);
-
-      // UI
-      hrValueEl.textContent = hr;
-      updateZoneUI(hr);
-      pctMaxEl.textContent = Math.round((hr / MAX_HR) * 100) + '%';
-      drawGauge(hr);
-
-      const avg = Math.round(hrSamples.reduce((a, b) => a + b, 0) / hrSamples.length);
-      const max = Math.max(...hrSamples);
-      const min = Math.min(...hrSamples);
-      avgHrEl.textContent = avg;
-      maxHrEl.textContent = max;
-      minHrEl.textContent = min;
-
-      // Rough calorie estimate (Keytel formula simplified)
-      const durationMin = (now - sessionStart) / 60000;
-      const cal = Math.round(((avg * 0.6309) + (WEIGHT_KG * 0.1988) + (AGE * 0.2017) - 55.0969) * durationMin / 4.184);
-      caloriesEl.textContent = Math.max(0, cal);
-
-      sampleCountEl.textContent = hrSamples.length;
-
-      // Simple RMSSD-like HRV estimate from RR if available
-      if (rrIntervals.length > 10) {
-        const recent = rrIntervals.slice(-30);
-        let sumSq = 0;
-        for (let i = 1; i < recent.length; i++) {
-          const diff = recent[i] - recent[i - 1];
-          sumSq += diff * diff;
+    function renderAll() {
+      renderTabs();
+      if (viewMode === 'overview') {
+        $('overviewView').classList.add('active');
+        $('detailView').classList.remove('active');
+        renderOverview();
+      } else {
+        $('overviewView').classList.remove('active');
+        $('detailView').classList.add('active');
+        const a = getActive();
+        if (a) renderDetail(a);
+        else {
+          viewMode = 'overview';
+          updateViewToggle();
+          renderAll();
         }
-        const rmssd = Math.sqrt(sumSq / (recent.length - 1));
-        hrvValueEl.textContent = Math.round(rmssd) + ' ms';
       }
-
-      // Chart
-      hrChart.data.datasets[0].data = hrHistory.map(p => ({ x: p.t, y: p.hr }));
-      hrChart.update('none');
-
-      renderZones();
     }
 
-    // ─────────────────────────────────────────────
-    // Session timer
-    // ─────────────────────────────────────────────
-    setInterval(() => {
-      if (!sessionStart) return;
-      const elapsed = Math.floor((Date.now() - sessionStart) / 1000);
-      sessionTimerEl.textContent = formatDuration(elapsed, true);
-    }, 1000);
-
-    function formatDuration(secs, full = false) {
-      secs = Math.floor(secs);
-      const h = Math.floor(secs / 3600);
-      const m = Math.floor((secs % 3600) / 60);
-      const s = secs % 60;
-      if (full || h > 0) {
-        return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
-      }
-      return `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+    function updateViewToggle() {
+      document.querySelectorAll('#viewToggle button').forEach(b => {
+        b.classList.toggle('active', b.dataset.view === viewMode);
+      });
     }
 
-    // ─────────────────────────────────────────────
-    // Web Bluetooth
-    // ─────────────────────────────────────────────
-    async function connectDevice() {
+    // ═══════════════════════════════════════════
+    // Bluetooth per athlete
+    // ═══════════════════════════════════════════
+    async function connectAthlete(athlete) {
       if (!navigator.bluetooth) {
-        showToast('Web Bluetooth is not supported in this browser. Use Chrome, Edge, or Opera.', 'error');
+        showToast('Web Bluetooth not available. Use Demo mode.', 'error');
         return;
       }
-
       try {
-        showToast('Select your H808S from the list…');
-        device = await navigator.bluetooth.requestDevice({
+        showToast('Select H808S for ' + athlete.name + '…');
+        const device = await navigator.bluetooth.requestDevice({
           filters: [
             { services: ['heart_rate'] },
             { namePrefix: 'H808S' },
             { namePrefix: 'COOSPO' },
             { namePrefix: 'HRM' },
           ],
-          optionalServices: ['battery_service', 'device_information']
+          optionalServices: ['battery_service']
         });
 
-        device.addEventListener('gattserverdisconnected', onDisconnected);
+        device.addEventListener('gattserverdisconnected', () => {
+          athlete.connected = false;
+          athlete.device = null;
+          athlete.characteristic = null;
+          athlete.deviceName = '—';
+          athlete.battery = '—';
+          if (athlete.id === activeId) renderDetail(athlete);
+          renderTabs();
+          if (viewMode === 'overview') renderOverview();
+          showToast(athlete.name + ' disconnected', 'error');
+        });
 
-        server = await device.gatt.connect();
+        const server = await device.gatt.connect();
         const service = await server.getPrimaryService('heart_rate');
-        hrCharacteristic = await service.getCharacteristic('heart_rate_measurement');
-        await hrCharacteristic.startNotifications();
-        hrCharacteristic.addEventListener('characteristicvaluechanged', handleHRNotification);
+        const char = await service.getCharacteristic('heart_rate_measurement');
+        await char.startNotifications();
+        char.addEventListener('characteristicvaluechanged', (e) => {
+          const value = e.target.value;
+          const flags = value.getUint8(0);
+          let hr, offset = 1;
+          if (flags & 0x01) { hr = value.getUint16(offset, true); offset += 2; }
+          else { hr = value.getUint8(offset); offset += 1; }
+          if (flags & 0x08) offset += 2;
+          let rr = [];
+          if (flags & 0x10) {
+            while (offset + 1 < value.byteLength) {
+              rr.push((value.getUint16(offset, true) / 1024) * 1000);
+              offset += 2;
+            }
+          }
+          processHR(athlete, hr, rr);
+        });
 
-        isConnected = true;
-        isDemo = false;
-        stopDemo();
-        updateConnectionUI(true, device.name || 'H808S');
-        deviceConn.textContent = 'Bluetooth LE';
-        deviceSignal.textContent = 'Active';
+        athlete.device = device;
+        athlete.server = server;
+        athlete.characteristic = char;
+        athlete.connected = true;
+        athlete.isDemo = false;
+        stopDemo(athlete);
+        athlete.deviceName = device.name || 'H808S';
 
-        // Try battery
         try {
-          const battService = await server.getPrimaryService('battery_service');
-          const battChar = await battService.getCharacteristic('battery_level');
-          const battVal = await battChar.readValue();
-          deviceBattery.textContent = battVal.getUint8(0) + '%';
-        } catch {
-          deviceBattery.textContent = 'N/A';
-        }
+          const battSvc = await server.getPrimaryService('battery_service');
+          const battChar = await battSvc.getCharacteristic('battery_level');
+          const val = await battChar.readValue();
+          athlete.battery = val.getUint8(0) + '%';
+        } catch { athlete.battery = 'N/A'; }
 
-        showToast('Connected to ' + (device.name || 'H808S'), 'success');
-        btnConnect.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><line x1="12" y1="2" x2="12" y2="12"/></svg> Disconnect`;
+        showToast('Connected: ' + athlete.name, 'success');
+        if (athlete.id === activeId) renderDetail(athlete);
+        renderTabs();
+        if (viewMode === 'overview') renderOverview();
       } catch (err) {
-        if (err.name !== 'NotFoundError') {
-          showToast('Connection failed: ' + err.message, 'error');
-        }
+        if (err.name !== 'NotFoundError') showToast('Failed: ' + err.message, 'error');
       }
     }
 
-    function handleHRNotification(event) {
-      const value = event.target.value;
-      const flags = value.getUint8(0);
-      let hr;
-      let offset = 1;
-
-      if (flags & 0x01) {
-        hr = value.getUint16(offset, true);
-        offset += 2;
-      } else {
-        hr = value.getUint8(offset);
-        offset += 1;
+    function disconnectAthlete(athlete) {
+      if (athlete.device && athlete.device.gatt && athlete.device.gatt.connected) {
+        athlete.device.gatt.disconnect();
       }
-
-      // Energy expended (optional)
-      if (flags & 0x08) offset += 2;
-
-      // RR intervals (optional)
-      let rr = [];
-      if (flags & 0x10) {
-        while (offset + 1 < value.byteLength) {
-          const rrRaw = value.getUint16(offset, true);
-          rr.push((rrRaw / 1024) * 1000); // convert to ms
-          offset += 2;
-        }
-      }
-
-      processHR(hr, rr);
+      athlete.connected = false;
+      athlete.device = null;
+      athlete.characteristic = null;
+      athlete.deviceName = '—';
+      athlete.battery = '—';
+      if (athlete.id === activeId) renderDetail(athlete);
+      renderTabs();
+      if (viewMode === 'overview') renderOverview();
     }
 
-    function onDisconnected() {
-      isConnected = false;
-      updateConnectionUI(false);
-      deviceConn.textContent = '—';
-      deviceSignal.textContent = '—';
-      deviceBattery.textContent = '—';
-      btnConnect.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg> Connect H808S`;
-      showToast('Device disconnected', 'error');
-    }
+    // ═══════════════════════════════════════════
+    // Demo mode per athlete
+    // ═══════════════════════════════════════════
+    function startDemo(athlete) {
+      if (athlete.connected) return;
+      stopDemo(athlete);
+      athlete.isDemo = true;
+      athlete.deviceName = 'Simulated';
+      athlete.battery = 'N/A';
 
-    async function disconnectDevice() {
-      if (device && device.gatt.connected) {
-        device.gatt.disconnect();
-      }
-      onDisconnected();
-    }
-
-    function updateConnectionUI(connected, name = '') {
-      if (connected) {
-        statusPill.classList.add('connected');
-        statusText.textContent = name || 'Connected';
-        demoBanner.classList.remove('visible');
-      } else {
-        statusPill.classList.remove('connected');
-        statusText.textContent = 'Disconnected';
-      }
-    }
-
-    // ─────────────────────────────────────────────
-    // Demo mode
-    // ─────────────────────────────────────────────
-    function startDemo() {
-      if (isConnected) return;
-      isDemo = true;
-      demoBanner.classList.add('visible');
-      updateConnectionUI(true, 'Demo Mode');
-      deviceConn.textContent = 'Simulated';
-      deviceSignal.textContent = 'N/A';
-      deviceBattery.textContent = 'N/A';
-
-      let base = 110;
-      let phase = 0;
-      demoInterval = setInterval(() => {
-        phase += 0.04;
-        // Simulate a realistic workout curve
-        const wave = Math.sin(phase) * 25 + Math.sin(phase * 0.3) * 15;
-        const noise = (Math.random() - 0.5) * 6;
+      let base = 100 + Math.random() * 20;
+      let phase = Math.random() * 10;
+      athlete.demoInterval = setInterval(() => {
+        phase += 0.035 + Math.random() * 0.02;
+        const wave = Math.sin(phase) * 22 + Math.sin(phase * 0.37) * 12;
+        const noise = (Math.random() - 0.5) * 5;
         let hr = Math.round(base + wave + noise);
-        hr = Math.max(60, Math.min(185, hr));
-        // Occasional interval spikes
-        if (Math.random() < 0.02) hr += 20;
-        processHR(hr);
-      }, 800);
+        if (Math.random() < 0.015) hr += 15 + Math.random() * 20;
+        hr = Math.max(55, Math.min(athlete.maxHr - 5, hr));
+        processHR(athlete, hr);
+      }, 700 + Math.random() * 200);
 
-      showToast('Demo mode started', 'success');
+      showToast('Demo started: ' + athlete.name, 'success');
+      if (athlete.id === activeId) renderDetail(athlete);
+      renderTabs();
+      if (viewMode === 'overview') renderOverview();
     }
 
-    function stopDemo() {
-      if (demoInterval) {
-        clearInterval(demoInterval);
-        demoInterval = null;
+    function stopDemo(athlete) {
+      if (athlete.demoInterval) {
+        clearInterval(athlete.demoInterval);
+        athlete.demoInterval = null;
       }
-      isDemo = false;
-      demoBanner.classList.remove('visible');
+      athlete.isDemo = false;
     }
 
-    // ─────────────────────────────────────────────
-    // Reset
-    // ─────────────────────────────────────────────
-    function resetSession() {
-      hrHistory = [];
-      hrSamples = [];
-      rrIntervals = [];
-      zoneSeconds = { z1: 0, z2: 0, z3: 0, z4: 0, z5: 0 };
-      sessionStart = isConnected || isDemo ? Date.now() : null;
-      lastZoneTick = null;
+    // ═══════════════════════════════════════════
+    // Session timer tick
+    // ═══════════════════════════════════════════
+    setInterval(() => {
+      if (viewMode === 'detail') {
+        const a = getActive();
+        if (a && a.sessionStart) {
+          $('sessionTimer').textContent = formatDuration((Date.now() - a.sessionStart) / 1000, true);
+        }
+      }
+      if (viewMode === 'overview') renderOverview();
+      renderTabs();
+    }, 1000);
 
-      hrValueEl.textContent = '—';
-      avgHrEl.textContent = '—';
-      maxHrEl.textContent = '—';
-      minHrEl.textContent = '—';
-      caloriesEl.textContent = '—';
-      sampleCountEl.textContent = '0';
-      hrvValueEl.textContent = '— ms';
-      pctMaxEl.textContent = '—';
-      sessionTimerEl.textContent = '00:00:00';
-      zoneNameEl.textContent = 'Waiting for data';
-      zoneBadge.style.background = 'rgba(90,100,120,0.2)';
-      zoneBadge.style.color = 'var(--text-muted)';
-      zoneBadge.querySelector('.zone-dot').style.background = 'var(--text-muted)';
+    // ═══════════════════════════════════════════
+    // Modal
+    // ═══════════════════════════════════════════
+    function openAddModal() {
+      selectedColor = COLORS[colorIdx % COLORS.length];
+      colorIdx++;
+      $('newAthleteName').value = '';
+      $('newMaxHr').value = 190;
+      renderColorPills();
+      $('addModal').classList.add('open');
+      setTimeout(() => $('newAthleteName').focus(), 300);
+    }
 
-      hrChart.data.datasets[0].data = [];
-      hrChart.update();
-      drawGauge(0);
-      renderZones();
+    function closeAddModal() {
+      $('addModal').classList.remove('open');
+    }
+
+    function renderColorPills() {
+      const c = $('colorPills');
+      c.innerHTML = '';
+      COLORS.forEach(col => {
+        const p = document.createElement('div');
+        p.className = 'color-pill' + (col === selectedColor ? ' selected' : '');
+        p.style.background = col;
+        p.addEventListener('click', () => {
+          selectedColor = col;
+          renderColorPills();
+        });
+        c.appendChild(p);
+      });
+    }
+
+    function addAthlete() {
+      const name = $('newAthleteName').value.trim() || 'Athlete ' + (athletes.length + 1);
+      const maxHr = parseInt($('newMaxHr').value) || 190;
+      const a = createAthlete(name, selectedColor, maxHr);
+      athletes.push(a);
+      activeId = a.id;
+      closeAddModal();
+      viewMode = athletes.length === 1 ? 'detail' : viewMode;
+      updateViewToggle();
+      renderAll();
+      showToast('Added ' + name, 'success');
+      // Persist
+      saveAthletes();
+    }
+
+    function removeAthlete(athlete) {
+      stopDemo(athlete);
+      disconnectAthlete(athlete);
+      athletes = athletes.filter(a => a.id !== athlete.id);
+      if (activeId === athlete.id) {
+        activeId = athletes.length ? athletes[0].id : null;
+        if (!activeId) viewMode = 'overview';
+      }
+      renderAll();
+      saveAthletes();
+      showToast('Removed ' + athlete.name);
+    }
+
+    function resetAthlete(athlete) {
+      athlete.hr = null;
+      athlete.hrHistory = [];
+      athlete.samples = [];
+      athlete.rrIntervals = [];
+      athlete.zoneSeconds = { z1: 0, z2: 0, z3: 0, z4: 0, z5: 0 };
+      athlete.sessionStart = (athlete.connected || athlete.isDemo) ? Date.now() : null;
+      athlete.lastZoneTick = null;
+      if (athlete.id === activeId) renderDetail(athlete);
+      renderTabs();
+      if (viewMode === 'overview') renderOverview();
       showToast('Session reset');
     }
 
-    // ─────────────────────────────────────────────
-    // Toast
-    // ─────────────────────────────────────────────
-    let toastTimer;
-    function showToast(msg, type = '') {
-      toastEl.textContent = msg;
-      toastEl.className = 'toast show' + (type ? ' ' + type : '');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => toastEl.classList.remove('show'), 3200);
+    // ═══════════════════════════════════════════
+    // Persistence (localStorage)
+    // ═══════════════════════════════════════════
+    function saveAthletes() {
+      const data = athletes.map(a => ({
+        id: a.id, name: a.name, color: a.color,
+        maxHr: a.maxHr, weight: a.weight, age: a.age
+      }));
+      try { localStorage.setItem('aether_athletes', JSON.stringify(data)); } catch {}
     }
 
-    // ─────────────────────────────────────────────
-    // Event listeners
-    // ─────────────────────────────────────────────
-    btnConnect.addEventListener('click', () => {
-      if (isConnected) disconnectDevice();
-      else connectDevice();
+    function loadAthletes() {
+      try {
+        const raw = localStorage.getItem('aether_athletes');
+        if (!raw) return;
+        const data = JSON.parse(raw);
+        data.forEach(d => {
+          const a = createAthlete(d.name, d.color, d.maxHr);
+          a.id = d.id;
+          a.weight = d.weight || 75;
+          a.age = d.age || 30;
+          athletes.push(a);
+        });
+        if (athletes.length) activeId = athletes[0].id;
+      } catch {}
+    }
+
+    // ═══════════════════════════════════════════
+    // Toast
+    // ═══════════════════════════════════════════
+    let toastTimer;
+    function showToast(msg, type = '') {
+      const t = $('toast');
+      t.textContent = msg;
+      t.className = 'toast show' + (type ? ' ' + type : '');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove('show'), 3000);
+    }
+
+    // ═══════════════════════════════════════════
+    // Events
+    // ═══════════════════════════════════════════
+    $('btnAddAthlete').addEventListener('click', openAddModal);
+    $('btnEmptyAdd').addEventListener('click', openAddModal);
+    $('btnCancelAdd').addEventListener('click', closeAddModal);
+    $('btnConfirmAdd').addEventListener('click', addAthlete);
+    $('addModal').addEventListener('click', e => { if (e.target === $('addModal')) closeAddModal(); });
+
+    $('newAthleteName').addEventListener('keydown', e => {
+      if (e.key === 'Enter') addAthlete();
     });
 
-    btnSimulate.addEventListener('click', () => {
-      if (isDemo) {
-        stopDemo();
-        updateConnectionUI(false);
-        deviceConn.textContent = '—';
+    document.querySelectorAll('#viewToggle button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        viewMode = btn.dataset.view;
+        if (viewMode === 'detail' && !activeId && athletes.length) activeId = athletes[0].id;
+        updateViewToggle();
+        renderAll();
+      });
+    });
+
+    $('btnConnect').addEventListener('click', () => {
+      const a = getActive();
+      if (!a) return;
+      if (a.connected) disconnectAthlete(a);
+      else connectAthlete(a);
+    });
+
+    $('btnDemo').addEventListener('click', () => {
+      const a = getActive();
+      if (!a) return;
+      if (a.isDemo) {
+        stopDemo(a);
+        a.deviceName = '—';
+        a.battery = '—';
+        if (a.id === activeId) renderDetail(a);
+        renderTabs();
+        if (viewMode === 'overview') renderOverview();
         showToast('Demo stopped');
       } else {
-        startDemo();
+        startDemo(a);
       }
     });
 
-    btnReset.addEventListener('click', resetSession);
-
-    // Profile max HR display
-    $('profileMax').textContent = MAX_HR;
-
-    // Initial zone render
-    renderZones();
-
-    // Keyboard shortcut
-    document.addEventListener('keydown', e => {
-      if (e.key === 'c' && (e.metaKey || e.ctrlKey)) {
-        e.preventDefault();
-        btnConnect.click();
-      }
+    $('btnReset').addEventListener('click', () => {
+      const a = getActive();
+      if (a) resetAthlete(a);
     });
+
+    $('btnRemove').addEventListener('click', () => {
+      const a = getActive();
+      if (a && confirm('Remove ' + a.name + '?')) removeAthlete(a);
+    });
+
+    // Profile inputs
+    ['inputMaxHr', 'inputWeight', 'inputAge'].forEach(id => {
+      $(id).addEventListener('change', () => {
+        const a = getActive();
+        if (!a) return;
+        if (id === 'inputMaxHr') a.maxHr = parseInt($(id).value) || 190;
+        if (id === 'inputWeight') a.weight = parseFloat($(id).value) || 75;
+        if (id === 'inputAge') a.age = parseInt($(id).value) || 30;
+        saveAthletes();
+        renderDetail(a);
+      });
+    });
+
+    // ═══════════════════════════════════════════
+    // Init
+    // ═══════════════════════════════════════════
+    loadAthletes();
+    if (athletes.length === 0) {
+      // Seed one default athlete for first visit
+      const a = createAthlete('Athlete 1', COLORS[0], 190);
+      athletes.push(a);
+      activeId = a.id;
+    }
+    renderAll();
   </script>
 </body>
 </html>
